@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id          Int            @id @default(autoincrement())
+  phone       String         @unique
+  name        String?
+  createdAt   DateTime       @default(now())
+  lastSeenAt  DateTime?      @updatedAt
+  conversations Conversation[]
+}
+
+model Conversation {
+  id           Int           @id @default(autoincrement())
+  customer     Customer      @relation(fields: [customerId], references: [id])
+  customerId   Int
+  status       String        @default("open")   // open | closed
+  funnelStage  String        @default("lead")   // lead | qualified | booked
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  messages     Message[]
+}
+
+model Message {
+  id             Int           @id @default(autoincrement())
+  conversation   Conversation  @relation(fields: [conversationId], references: [id])
+  conversationId Int
+  role           String        // "user" | "assistant" | "system"
+  content        String
+  createdAt      DateTime      @default(now())
+}
+
+model LegalDoc {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  title        String
+  body         String
+  tags         String?
+  jurisdiction String?
+  createdAt    DateTime @default(now())
+}
